@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topps Trade Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root {
+  --black: #0D0D0D;
+  --dark: #1A1A2E;
+  --darker: #0F0F1A;
+  --purple: #16213E;
+  --teal: #0F3460;
+  --cyan: #00F5FF;
+  --yellow: #FFE600;
+  --red: #FF0044;
+  --green: #00FF41;
+  --pink: #FF2D78;
+  --white: #E8E8E8;
+  --grey: #888;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--darker);
+  color: var(--white);
+  font-family: 'VT323', monospace;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* PIXEL BORDER MIXIN */
+.pixel-border {
+  box-shadow:
+    -4px 0 0 0 var(--cyan),
+    4px 0 0 0 var(--cyan),
+    0 -4px 0 0 var(--cyan),
+    0 4px 0 0 var(--cyan);
+}
+.pixel-border-yellow {
+  box-shadow:
+    -4px 0 0 0 var(--yellow),
+    4px 0 0 0 var(--yellow),
+    0 -4px 0 0 var(--yellow),
+    0 4px 0 0 var(--yellow);
+}
+.pixel-border-red {
+  box-shadow:
+    -4px 0 0 0 var(--red),
+    4px 0 0 0 var(--red),
+    0 -4px 0 0 var(--red),
+    0 4px 0 0 var(--red);
+}
+
+/* SCANLINES */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.15) 3px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* CRT FLICKER */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 1; }
+  96% { opacity: 0.9; }
+  97% { opacity: 1; }
+}
+body { animation: flicker 8s infinite; }
+
+/* BLINK */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.blink { animation: blink 1s infinite; }
+
+/* TICKER */
+.ticker {
+  background: var(--red);
+  color: var(--yellow);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 8px 0;
+  border-bottom: 4px solid var(--yellow);
+}
+.ticker-inner {
+  display: inline-block;
+  animation: ticker 25s linear infinite;
+}
+.ticker-inner span { margin: 0 3rem; }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* NAV */
+nav {
+  background: var(--dark);
+  border-bottom: 4px solid var(--cyan);
+  padding: 0 3vw;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.9rem;
+  color: var(--yellow);
+  text-decoration: none;
+  text-shadow: 3px 3px 0 var(--red), 0 0 20px rgba(255,230,0,0.5);
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+}
+.nav-links { display: flex; gap: 0.5rem; list-style: none; }
+.nav-links a {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.05em;
+  color: var(--cyan);
+  text-decoration: none;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  transition: border-color 0.1s, color 0.1s;
+}
+.nav-links a:hover {
+  border-color: var(--cyan);
+  color: var(--yellow);
+  background: rgba(0,245,255,0.05);
+}
+.nav-cta {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  background: var(--red);
+  color: var(--yellow) !important;
+  padding: 10px 14px !important;
+  border: 2px solid var(--yellow) !important;
+  text-shadow: none;
+}
+.nav-cta:hover { background: var(--pink) !important; }
+
+/* HERO */
+.hero {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--darker);
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 5vw;
+}
+
+/* PIXEL GRID BG */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* PIXEL DECORATIONS */
+.pixel-deco {
+  position: absolute;
+  width: 16px; height: 16px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.hero-content { text-align: center; position: relative; z-index: 2; max-width: 900px; }
+
+.hero-press {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: var(--green);
+  letter-spacing: 0.1em;
+  margin-bottom: 2rem;
+}
+
+.hero-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  line-height: 1.4;
+  color: var(--yellow);
+  text-shadow: 4px 4px 0 var(--red), 8px 8px 0 rgba(255,0,68,0.3), 0 0 40px rgba(255,230,0,0.3);
+  margin-bottom: 1rem;
+  letter-spacing: 0.05em;
+}
+
+.hero-sub {
+  font-family: 'VT323', monospace;
+  font-size: 2rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  margin-bottom: 2.5rem;
+  text-shadow: 0 0 10px rgba(0,245,255,0.5);
+}
+
+.hero-desc {
+  font-family: 'VT323', monospace;
+  font-size: 1.4rem;
+  color: var(--grey);
+  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto 3rem;
+  letter-spacing: 0.05em;
+}
+
+/* PIXEL BUTTONS */
+.pixel-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  padding: 14px 24px;
+  text-decoration: none;
+  display: inline-block;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.05em;
+  position: relative;
+  transition: transform 0.1s;
+}
+.pixel-btn:active { transform: translate(4px, 4px); }
+.pixel-btn-primary {
+  background: var(--red);
+  color: var(--yellow);
+  box-shadow: 4px 4px 0 #880022;
+  margin-right: 1rem;
+}
+.pixel-btn-primary:hover {
+  background: var(--pink);
+  box-shadow: 4px 4px 0 #880022;
+}
+.pixel-btn-secondary {
+  background: var(--dark);
+  color: var(--cyan);
+  box-shadow: 4px 4px 0 var(--teal);
+  border: 2px solid var(--cyan);
+}
+.pixel-btn-secondary:hover {
+  background: var(--teal);
+}
+
+/* STATS ROW */
+.stats-row {
+  background: var(--dark);
+  border-top: 4px solid var(--yellow);
+  border-bottom: 4px solid var(--yellow);
+  display: flex;
+  justify-content: space-around;
+  padding: 2rem 5vw;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.8rem;
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--red);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.stat-label {
+  font-family: 'VT323', monospace;
+  font-size: 1.1rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* SECTIONS */
+.section { padding: 4rem 5vw; }
+
+.section-header {
+  margin-bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.7rem, 1.5vw, 1rem);
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--red);
+  letter-spacing: 0.05em;
+}
+.section-title::before { content: '▶ '; color: var(--cyan); }
+
+/* CATEGORIES */
+.cat-section { background: var(--purple); }
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 4px;
+}
+.cat-item {
+  background: var(--dark);
+  border: 2px solid var(--teal);
+  padding: 1.5rem 1rem;
+  text-decoration: none;
+  display: block;
+  text-align: center;
+  transition: border-color 0.1s, background 0.1s;
+  position: relative;
+  overflow: hidden;
+}
+.cat-item:hover {
+  border-color: var(--cyan);
+  background: var(--teal);
+}
+.cat-item:hover .cat-name { color: var(--yellow); }
+.cat-emoji { font-size: 2rem; display: block; margin-bottom: 0.75rem; }
+.cat-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  color: var(--cyan);
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+}
+.cat-desc {
+  font-family: 'VT323', monospace;
+  font-size: 0.9rem;
+  color: var(--grey);
+  margin-top: 0.5rem;
+  letter-spacing: 0.05em;
+}
+
+/* PRODUCTS */
+.products-section { background: var(--darker); }
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+.product-card {
+  background: var(--dark);
+  border: 2px solid var(--teal);
+  overflow: hidden;
+  transition: border-color 0.1s;
+}
+.product-card:hover { border-color: var(--cyan); }
+.product-img {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  background: var(--purple);
+  position: relative;
+  border-bottom: 2px solid var(--teal);
+}
+.product-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  padding: 4px 8px;
+  letter-spacing: 0.05em;
+}
+.badge-new { background: var(--green); color: var(--black); }
+.badge-hot { background: var(--yellow); color: var(--black); }
+.badge-trade { background: var(--pink); color: white; }
+.product-info { padding: 1rem; }
+.product-cat {
+  font-family: 'VT323', monospace;
+  font-size: 1rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.product-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--white);
+  line-height: 1.8;
+  margin-bottom: 1rem;
+}
+.product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 2px solid var(--teal);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+}
+.product-price {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7rem;
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--red);
+}
+.product-price small {
+  display: block;
+  font-size: 0.35rem;
+  color: var(--grey);
+  margin-bottom: 4px;
+}
+.add-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  background: var(--red);
+  color: var(--yellow);
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #880022;
+  transition: transform 0.1s;
+  letter-spacing: 0.03em;
+}
+.add-btn:hover { background: var(--pink); }
+.add-btn:active { transform: translate(3px,3px); box-shadow: none; }
+
+/* EVENTS */
+.events-section { background: var(--dark); border-top: 4px solid var(--green); border-bottom: 4px solid var(--green); }
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.event-card {
+  background: var(--darker);
+  border: 2px solid var(--green);
+  padding: 1.5rem;
+  position: relative;
+  transition: background 0.1s;
+}
+.event-card:hover { background: rgba(0,255,65,0.05); }
+.event-day {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.05em;
+}
+.event-name {
+  font-family: 'VT323', monospace;
+  font-size: 1.8rem;
+  color: var(--yellow);
+  margin-bottom: 0.5rem;
+  text-shadow: 2px 2px 0 var(--red);
+  letter-spacing: 0.05em;
+}
+.event-desc {
+  font-family: 'VT323', monospace;
+  font-size: 1.1rem;
+  color: var(--grey);
+  line-height: 1.5;
+}
+.event-tag {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.35rem;
+  padding: 4px 8px;
+  margin-top: 1rem;
+  letter-spacing: 0.05em;
+}
+
+/* BST */
+.bst-section { background: var(--darker); }
+.bst-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.bst-card {
+  background: var(--dark);
+  border: 2px solid var(--teal);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  transition: border-color 0.1s;
+}
+.bst-buy:hover { border-color: var(--yellow); }
+.bst-sell:hover { border-color: var(--red); }
+.bst-trade:hover { border-color: var(--cyan); }
+.bst-icon { font-size: 3rem; margin-bottom: 1.5rem; display: block; }
+.bst-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  text-shadow: 3px 3px 0;
+}
+.bst-buy .bst-title { color: var(--yellow); text-shadow-color: var(--red); }
+.bst-sell .bst-title { color: var(--red); text-shadow: 3px 3px 0 #880022; }
+.bst-trade .bst-title { color: var(--cyan); text-shadow: 3px 3px 0 var(--teal); }
+.bst-text {
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  color: var(--grey);
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+/* INFO BAR */
+.info-bar {
+  background: var(--purple);
+  border-top: 4px solid var(--cyan);
+  border-bottom: 4px solid var(--cyan);
+  display: flex;
+  justify-content: space-around;
+  padding: 1.5rem 5vw;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'VT323', monospace;
+  font-size: 1.2rem;
+  color: var(--grey);
+}
+.info-item strong { color: var(--cyan); }
+
+/* FOOTER */
+footer {
+  background: var(--black);
+  border-top: 4px solid var(--yellow);
+  padding: 3rem 5vw 2rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid var(--teal);
+}
+.footer-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.75rem;
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--red);
+  margin-bottom: 1rem;
+  display: block;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+}
+.footer-desc {
+  font-family: 'VT323', monospace;
+  font-size: 1.1rem;
+  color: var(--grey);
+  line-height: 1.7;
+  max-width: 250px;
+}
+.footer-col-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--cyan);
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.05em;
+}
+.footer-links { list-style: none; }
+.footer-links li { margin-bottom: 0.6rem; }
+.footer-links a {
+  font-family: 'VT323', monospace;
+  font-size: 1.1rem;
+  color: var(--grey);
+  text-decoration: none;
+  transition: color 0.1s;
+}
+.footer-links a:hover { color: var(--yellow); }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-family: 'VT323', monospace;
+  font-size: 1rem;
+  color: var(--grey);
+}
+.footer-copy span { color: var(--green); }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .bst-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .footer-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>★ PLAYER 1 INSERT COIN ★</span>
+    <span>🃏 FRIDAY NIGHT MAGIC — 6PM</span>
+    <span>⚡ POKEMON LEAGUE — SATURDAYS</span>
+    <span>💀 YU-GI-OH LOCALS — WEDNESDAYS</span>
+    <span>🏆 BEST TRADE-IN VALUE IN SW MICHIGAN</span>
+    <span>👾 EST. 1983 — BENTON HARBOR MI</span>
+    <span>★ PLAYER 1 INSERT COIN ★</span>
+    <span>🃏 FRIDAY NIGHT MAGIC — 6PM</span>
+    <span>⚡ POKEMON LEAGUE — SATURDAYS</span>
+    <span>💀 YU-GI-OH LOCALS — WEDNESDAYS</span>
+    <span>🏆 BEST TRADE-IN VALUE IN SW MICHIGAN</span>
+    <span>👾 EST. 1983 — BENTON HARBOR MI</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">TOPPS<br>TRADE CTR</a>
+  <ul class="nav-links">
+    <li><a href="#shop">SHOP</a></li>
+    <li><a href="#events">EVENTS</a></li>
+    <li><a href="#trade">TRADE</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+    <li><a href="#shop" class="nav-cta">SHOP NOW</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- pixel decorations -->
+  <div class="pixel-deco" style="background:var(--cyan);top:10%;left:5%;animation-delay:0s"></div>
+  <div class="pixel-deco" style="background:var(--yellow);top:20%;right:8%;animation-delay:0.5s;width:24px;height:24px"></div>
+  <div class="pixel-deco" style="background:var(--red);bottom:20%;left:10%;animation-delay:1s"></div>
+  <div class="pixel-deco" style="background:var(--green);bottom:30%;right:5%;animation-delay:1.5s;width:8px;height:8px"></div>
+  <div class="pixel-deco" style="background:var(--pink);top:40%;left:3%;animation-delay:0.8s;width:12px;height:12px"></div>
+
+  <div class="hero-content">
+    <div class="hero-press">▶ PRESS START TO PLAY ◀ <span class="blink">█</span></div>
+    <h1 class="hero-title">TOPPS TRADE CENTER</h1>
+    <div class="hero-sub">VIDEO GAMES · TCGs · COLLECTIBLES · BOARD GAMES</div>
+    <p class="hero-desc">BENTON HARBOR'S GAME STORE SINCE 1983. BUY · SELL · TRADE · PLAY.</p>
+    <div>
+      <a href="#shop" class="pixel-btn pixel-btn-primary">▶ SHOP NOW</a>
+      <a href="#trade" class="pixel-btn pixel-btn-secondary">$ TRADE IN</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-item"><span class="stat-num">1983</span><span class="stat-label">FOUNDED</span></div>
+  <div class="stat-item"><span class="stat-num">40+</span><span class="stat-label">YRS IN BIZ</span></div>
+  <div class="stat-item"><span class="stat-num">3X</span><span class="stat-label">WEEKLY EVENTS</span></div>
+  <div class="stat-item"><span class="stat-num">10K+</span><span class="stat-label">ITEMS IN STOCK</span></div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section cat-section" id="shop">
+  <div class="section-header">
+    <div class="section-title">SELECT YOUR CATEGORY</div>
+  </div>
+  <div class="cat-grid">
+    <a class="cat-item" href="#"><span class="cat-emoji">🎮</span><div class="cat-name">VIDEO GAMES</div><div class="cat-desc">ALL PLATFORMS</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🃏</span><div class="cat-name">MAGIC TCG</div><div class="cat-desc">SINGLES + SEALED</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">⚡</span><div class="cat-name">POKEMON</div><div class="cat-desc">CARDS + BOOSTER</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">💀</span><div class="cat-name">YU-GI-OH</div><div class="cat-desc">FULL INVENTORY</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🦖</span><div class="cat-name">OTHER TCGs</div><div class="cat-desc">LORCANA + MORE</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🎲</span><div class="cat-name">BOARD GAMES</div><div class="cat-desc">100S OF TITLES</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🎬</span><div class="cat-name">MOVIES</div><div class="cat-desc">DVD + BLU-RAY</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🏆</span><div class="cat-name">COLLECTIBLES</div><div class="cat-desc">FIGURES + CARDS</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">👾</span><div class="cat-name">RETRO GAMES</div><div class="cat-desc">NES THRU 7TH GEN</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🕹️</span><div class="cat-name">ARCADE</div><div class="cat-desc">PLAY IN-STORE</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">🔧</span><div class="cat-name">ACCESSORIES</div><div class="cat-desc">SLEEVES + MORE</div></a>
+    <a class="cat-item" href="#"><span class="cat-emoji">💿</span><div class="cat-name">DISC REPAIR</div><div class="cat-desc">CD + DVD SERVICE</div></a>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section products-section">
+  <div class="section-header">
+    <div class="section-title">FEATURED ITEMS</div>
+  </div>
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-img" style="background:#1A1A3E"><span>🃏</span><span class="product-badge badge-hot">HOT</span></div>
+      <div class="product-info">
+        <div class="product-cat">MAGIC THE GATHERING</div>
+        <div class="product-name">MTG BOOSTER BOX LATEST SET</div>
+        <div class="product-footer">
+          <div class="product-price"><small>FROM</small>$109.99</div>
+          <button class="add-btn">BUY</button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img" style="background:#2A1A1A"><span>⚡</span><span class="product-badge badge-new">NEW</span></div>
+      <div class="product-info">
+        <div class="product-cat">POKEMON TCG</div>
+        <div class="product-name">SCARLET + VIOLET BOOSTER BOX</div>
+        <div class="product-footer">
+          <div class="product-price"><small>FROM</small>$89.99</div>
+          <button class="add-btn">BUY</button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img" style="background:#1A2A1A"><span>🎮</span><span class="product-badge badge-trade">TRADE</span></div>
+      <div class="product-info">
+        <div class="product-cat">RETRO GAMING</div>
+        <div class="product-name">SNES + N64 CLASSIC TITLES</div>
+        <div class="product-footer">
+          <div class="product-price"><small>FROM</small>$9.99</div>
+          <button class="add-btn">BUY</button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="product-img" style="background:#1A1A2A"><span>🎲</span><span class="product-badge badge-new">NEW</span></div>
+      <div class="product-info">
+        <div class="product-cat">BOARD GAMES</div>
+        <div class="product-name">NEW ARRIVALS STRATEGY + FAMILY</div>
+        <div class="product-footer">
+          <div class="product-price"><small>FROM</small>$24.99</div>
+          <button class="add-btn">BUY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="section events-section" id="events">
+  <div class="section-header">
+    <div class="section-title">WEEKLY EVENTS</div>
+  </div>
+  <div class="events-grid">
+    <div class="event-card">
+      <div class="event-day">EVERY FRIDAY · 6:00 PM</div>
+      <div class="event-name">FRIDAY NIGHT MAGIC</div>
+      <div class="event-desc">SANCTIONED FNM TOURNAMENT. ALL SKILL LEVELS. PRIZE SUPPORT EVERY WEEK.</div>
+      <span class="event-tag" style="background:var(--yellow);color:var(--black)">MTG</span>
+    </div>
+    <div class="event-card">
+      <div class="event-day">EVERY SATURDAY · 10:00 AM</div>
+      <div class="event-name">POKEMON LEAGUE</div>
+      <div class="event-desc">OFFICIAL LEAGUE PLAY. EARN STAMPS. TRADE CARDS. BATTLE PLAYERS.</div>
+      <span class="event-tag" style="background:var(--red);color:var(--yellow)">POKEMON</span>
+    </div>
+    <div class="event-card">
+      <div class="event-day">EVERY WEDNESDAY · 6:00 PM</div>
+      <div class="event-name">YU-GI-OH LOCALS</div>
+      <div class="event-desc">SANCTIONED TOURNAMENT. ENTRY FEE INCLUDES PRIZE POOL ELIGIBILITY.</div>
+      <span class="event-tag" style="background:var(--pink);color:white">YU-GI-OH</span>
+    </div>
+    <div class="event-card">
+      <div class="event-day">MONTHLY SATURDAY</div>
+      <div class="event-name">BOARD GAME DAY</div>
+      <div class="event-desc">OPEN GAMING. DEMO TABLES. TRY BEFORE YOU BUY. FREE TO ATTEND.</div>
+      <span class="event-tag" style="background:var(--green);color:var(--black)">FREE</span>
+    </div>
+  </div>
+</section>
+
+<!-- BST -->
+<section class="section bst-section" id="trade">
+  <div class="section-header">
+    <div class="section-title">BUY · SELL · TRADE</div>
+  </div>
+  <div class="bst-grid">
+    <div class="bst-card bst-buy">
+      <span class="bst-icon">🛒</span>
+      <div class="bst-title">BUY</div>
+      <p class="bst-text">THOUSANDS OF TITLES IN-STORE AND ONLINE. NEW AND RETRO. ALL PLATFORMS.</p>
+      <a href="#" class="pixel-btn pixel-btn-primary" style="display:block;text-align:center">SHOP NOW</a>
+    </div>
+    <div class="bst-card bst-sell">
+      <span class="bst-icon">💵</span>
+      <div class="bst-title">SELL</div>
+      <p class="bst-text">CASH PAID ON THE SPOT FOR GAMES, CARDS, AND COLLECTIBLES. NO HASSLE.</p>
+      <a href="#" class="pixel-btn pixel-btn-primary" style="display:block;text-align:center">GET QUOTE</a>
+    </div>
+    <div class="bst-card bst-trade">
+      <span class="bst-icon">🔄</span>
+      <div class="bst-title">TRADE</div>
+      <p class="bst-text">BEST TRADE-IN VALUE IN SW MICHIGAN. STORE CREDIT FOR YOUR COLLECTION.</p>
+      <a href="#" class="pixel-btn pixel-btn-secondary" style="display:block;text-align:center">TRADE IN</a>
+    </div>
+  </div>
+</section>
+
+<!-- INFO BAR -->
+<div class="info-bar" id="contact">
+  <div class="info-item">📍 <strong>1609 MALL DRIVE</strong>, BENTON HARBOR MI</div>
+  <div class="info-item">📞 <strong>269-925-3010</strong></div>
+  <div class="info-item">🕐 <strong>MON–FRI</strong> 11AM–7PM · <strong>SAT</strong> 10AM–7PM</div>
+  <div class="info-item">✉️ <strong>TOPPSTRADE@SBCGLOBAL.NET</strong></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <span class="footer-logo">TOPPS TRADE<br>CENTER</span>
+      <p class="footer-desc">ENTERTAINING SW MICHIGAN SINCE 1983. LOCALLY OWNED. COMMUNITY DRIVEN. GAME OBSESSED.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">SHOP</div>
+      <ul class="footer-links">
+        <li><a href="#">▶ VIDEO GAMES</a></li>
+        <li><a href="#">▶ TRADING CARDS</a></li>
+        <li><a href="#">▶ BOARD GAMES</a></li>
+        <li><a href="#">▶ COLLECTIBLES</a></li>
+        <li><a href="#">▶ MOVIES</a></li>
+        <li><a href="#">▶ RETRO GAMING</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">HOURS</div>
+      <ul class="footer-links">
+        <li><a href="#">MON-FRI: 11AM-7PM</a></li>
+        <li><a href="#">SATURDAY: 10AM-7PM</a></li>
+        <li><a href="#">SUNDAY: NOON-5PM</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">CONTACT</div>
+      <ul class="footer-links">
+        <li><a href="#">☎ 269-925-3010</a></li>
+        <li><a href="#">✉ TOPPSTRADE@<br>&nbsp;&nbsp;SBCGLOBAL.NET</a></li>
+        <li><a href="#">★ 1609 MALL DR<br>&nbsp;&nbsp;BENTON HARBOR MI</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 TOPPS TRADE CENTER. <span>ALL RIGHTS RESERVED.</span></span>
+    <span>GAME OVER? <span>NEVER.</span> · EST. 1983</span>
+  </div>
+</footer>
+
+</body>
+</html>
